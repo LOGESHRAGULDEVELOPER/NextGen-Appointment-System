@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NextGen Appointment System</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin:0;
+    font-family:'Roboto', sans-serif;
+    background:#f5f7fa;
+    color:#333;
+  }
+
+  /* Header */
+  header {
+    background:linear-gradient(135deg,#6a11cb,#2575fc);
+    color:#fff;
+    padding:1rem 2rem;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    box-shadow:0 4px 12px rgba(0,0,0,0.1);
+    position:relative;
+  }
+
+  header h1 {
+    font-weight:700;
+    letter-spacing:1px;
+  }
+
+  nav {
+    display:flex;
+    gap:0.5rem;
+  }
+
+  nav a {
+    color:#fff;
+    font-weight:500;
+    text-decoration:none;
+    padding:0.5rem 1rem;
+    border-radius:8px;
+    transition:0.3s;
+    cursor:pointer;
+  }
+
+  nav a:hover {
+    background:rgba(255,255,255,0.2);
+  }
+
+  /* Hamburger for mobile */
+  .hamburger {
+    display:none;
+    flex-direction:column;
+    cursor:pointer;
+    gap:5px;
+  }
+
+  .hamburger div {
+    width:25px;
+    height:3px;
+    background:#fff;
+    transition:0.3s;
+  }
+
+  nav.mobile-hide {
+    display:none;
+    flex-direction:column;
+    background:linear-gradient(135deg,#6a11cb,#2575fc);
+    position:absolute;
+    top:100%;
+    left:0;
+    width:100%;
+    padding:1rem 0;
+    z-index:10;
+  }
+
+  nav.mobile-hide a {
+    margin:0.5rem 1rem;
+  }
+
+  main{padding:2rem;}
+  section{margin-bottom:2rem;}
+  h2{margin-bottom:1rem; color:#1a1a2e; border-bottom:2px solid #2575fc; display:inline-block; padding-bottom:5px;}
+  input, select{
+    padding:0.6rem;
+    width:100%;
+    margin:0.5rem 0;
+    border:1px solid #ccc;
+    border-radius:8px;
+    transition:0.3s;
+  }
+  input:focus, select:focus{border-color:#2575fc; outline:none;}
+  label{font-weight:500;}
+  button{
+    padding:0.6rem 1.2rem;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:500;
+    transition:0.3s;
+  }
+  .btn-primary{
+    background:#2575fc; color:#fff;
+    box-shadow:0 4px 10px rgba(37,117,252,0.3);
+  }
+  .btn-primary:hover{
+    background:#6a11cb; transform:scale(1.05);
+  }
+  .card{
+    background:#fff;
+    border-radius:16px;
+    padding:1.2rem;
+    box-shadow:0 8px 20px rgba(0,0,0,0.1);
+    transition:0.3s;
+    margin-bottom:1rem;
+  }
+  .card:hover{transform:translateY(-5px); box-shadow:0 12px 25px rgba(0,0,0,0.15);}
+  .flex{display:flex; align-items:center; justify-content:space-between; gap:1rem;}
+  .flex img{width:90px; height:90px; border-radius:50%; object-fit:cover; border:2px solid #2575fc;}
+  .scrollable{max-height:600px; overflow-y:auto; padding-right:0.5rem;}
+  .hidden{display:none;}
+  footer{
+    background:linear-gradient(135deg,#2575fc,#6a11cb);
+    color:#fff; text-align:center;
+    padding:1.2rem; margin-top:2rem;
+    font-weight:500;
+  }
+
+  /* Filters */
+  .booking-form{margin-top:1rem;}
+  .filter-section{margin-bottom:1.5rem; display:flex; flex-wrap:wrap; gap:1rem;}
+  .filter-section select{width:220px; border-radius:10px;}
+
+  /* Responsive */
+  @media(max-width:768px){
+    .flex{flex-direction:column; align-items:flex-start;}
+    .flex img{margin-bottom:0.5rem;}
+    .filter-section{flex-direction:column;}
+    .filter-section select{width:100%;}
+    .hamburger{display:flex;}
+    nav.desktop-hide{display:none;}
+    nav.mobile-show.active{display:flex;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>NextGen Appointment</h1>
+  <div class="hamburger" onclick="toggleMobileMenu(this)">
+    <div></div>
+    <div></div>
+    <div></div>
+  </div>
+  <nav class="desktop-hide mobile-hide">
+    <a onclick="showSection('home')">Home</a>
+    <a onclick="showSection('registerProvider')">Register Provider</a>
+    <a onclick="showSection('registerUser')">Register User</a>
+    <a onclick="showSection('dashboard')">Dashboard</a>
+  </nav>
+</header>
+
+<main>
+  <!-- Home Page -->
+  <section id="home">
+    <h2>Registered Providers</h2>
+    <div class="filter-section">
+      <select id="filterCategory" onchange="renderProvidersHome()">
+        <option value="">All Categories</option>
+        <option value="Beauty & Personal Care">Beauty & Personal Care</option>
+        <option value="Health & Wellness">Health & Wellness</option>
+        <option value="Fitness & Sports">Fitness & Sports</option>
+        <option value="Professional Services">Professional Services</option>
+        <option value="Home Services">Home Services</option>
+        <option value="Education & Non-profits">Education & Non-profits</option>
+        <option value="Pet Services">Pet Services</option>
+        <option value="Retail">Retail</option>
+        <option value="Government & Public Sector">Government & Public Sector</option>
+      </select>
+
+      <select id="filterState" onchange="updateDistricts()">
+        <option value="">All States</option>
+        <option value="Andhra Pradesh">Andhra Pradesh</option>
+        <option value="Karnataka">Karnataka</option>
+        <option value="Tamil Nadu">Tamil Nadu</option>
+      </select>
+
+      <select id="filterDistrict" onchange="renderProvidersHome()">
+        <option value="">All Districts</option>
+      </select>
+    </div>
+    <div class="scrollable" id="homeProviderCards"></div>
+  </section>
+
+  <!-- Register Provider -->
+  <section id="registerProvider" class="hidden">
+    <h2>Register as Provider</h2>
+    <input type="text" id="provName" placeholder="Full Name">
+    <select id="provCategory">
+      <option value="">Select Category</option>
+      <option value="Beauty & Personal Care">Beauty & Personal Care</option>
+      <option value="Health & Wellness">Health & Wellness</option>
+      <option value="Fitness & Sports">Fitness & Sports</option>
+      <option value="Professional Services">Professional Services</option>
+      <option value="Home Services">Home Services</option>
+      <option value="Education & Non-profits">Education & Non-profits</option>
+      <option value="Pet Services">Pet Services</option>
+      <option value="Retail">Retail</option>
+      <option value="Government & Public Sector">Government & Public Sector</option>
+    </select>
+    <input type="email" id="provEmail" placeholder="Email">
+    <input type="tel" id="provPhone" placeholder="Phone Number">
+    <input type="text" id="provCompany" placeholder="Office / Company Name">
+    <input type="text" id="provDistrict" placeholder="District">
+    <select id="provState">
+      <option value="">Select State</option>
+      <option value="Andhra Pradesh">Andhra Pradesh</option>
+      <option value="Karnataka">Karnataka</option>
+      <option value="Tamil Nadu">Tamil Nadu</option>
+    </select>
+    <input type="text" id="provLocation" placeholder="Location">
+    <input type="text" id="provSocial" placeholder="Social Media Links">
+    <input type="text" id="provID" placeholder="Unique ID / License">
+    <input type="file" id="provPhoto" accept="image/*">
+    <button class="btn-primary" onclick="registerProvider()">Register Provider</button>
+  </section>
+
+  <!-- Register User -->
+  <section id="registerUser" class="hidden">
+    <h2>Register as User</h2>
+    <input type="text" id="userName" placeholder="Full Name">
+    <input type="tel" id="userPhone" placeholder="Phone Number">
+    <input type="text" id="userLocation" placeholder="Location">
+    <input type="text" id="userCategory" placeholder="Category">
+    <input type="file" id="userPhoto" accept="image/*">
+    <button class="btn-primary" onclick="registerUser()">Register User</button>
+  </section>
+
+  <!-- Dashboard -->
+  <section id="dashboard" class="hidden">
+    <h2>Dashboard - Registered Users</h2>
+    <div class="scrollable" id="userCards"></div>
+  </section>
+</main>
+
+<footer>
+  &copy; 2025 NextGen Appointment System
+</footer>
+
+<script>
+const stateDistricts={
+  "Andhra Pradesh":["Anantapur","Chittoor","Guntur"],
+  "Karnataka":["Bangalore Urban","Mysore","Mangalore"],
+  "Tamil Nadu":["Chennai","Coimbatore","Madurai"]
+};
+
+let providers=[], users=[], bookings=[];
+
+function toggleMobileMenu(hamburger){
+  const nav=document.querySelector('nav.mobile-hide');
+  nav.classList.toggle('mobile-show');
+}
+
+function showSection(id){
+  document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  if(id==='home') renderProvidersHome();
+  if(id==='dashboard') renderUsersDashboard();
+}
+
+function updateDistricts(){
+  const state=document.getElementById('filterState').value;
+  const districtSelect=document.getElementById('filterDistrict');
+  districtSelect.innerHTML='<option value="">All Districts</option>';
+  if(state && stateDistricts[state]){
+    stateDistricts[state].forEach(d=>{
+      const option=document.createElement('option');
+      option.value=d; option.textContent=d;
+      districtSelect.appendChild(option);
+    });
+  }
+  renderProvidersHome();
+}
+
+function registerProvider(){
+  const name=document.getElementById('provName').value;
+  const category=document.getElementById('provCategory').value;
+  const email=document.getElementById('provEmail').value;
+  const phone=document.getElementById('provPhone').value;
+  const company=document.getElementById('provCompany').value;
+  const district=document.getElementById('provDistrict').value;
+  const state=document.getElementById('provState').value;
+  const location=document.getElementById('provLocation').value;
+  const social=document.getElementById('provSocial').value;
+  const id=document.getElementById('provID').value;
+  const photoFile=document.getElementById('provPhoto').files[0];
+  if(!name || !category || !email){ alert('Fill required fields'); return;}
+  const reader=new FileReader();
+  reader.onload=function(e){
+    providers.push({name, category, email, phone, company, district, state, location, social, id, photo:e.target.result});
+    alert('Provider registered successfully!');
+    clearProviderForm();
+    renderProvidersHome();
+    showSection('home');
+  };
+  if(photoFile) reader.readAsDataURL(photoFile);
+  else { providers.push({name, category, email, phone, company, district, state, location, social, id, photo:''}); alert('Provider registered!'); clearProviderForm(); renderProvidersHome(); showSection('home'); }
+}
+
+function clearProviderForm(){['provName','provCategory','provEmail','provPhone','provCompany','provDistrict','provState','provLocation','provSocial','provID','provPhoto'].forEach(id=>document.getElementById(id).value='');}
+
+function registerUser(){
+  const name=document.getElementById('userName').value;
+  const phone=document.getElementById('userPhone').value;
+  const location=document.getElementById('userLocation').value;
+  const category=document.getElementById('userCategory').value;
+  const photoFile=document.getElementById('userPhoto').files[0];
+  if(!name || !phone){ alert('Fill required fields'); return;}
+  const reader=new FileReader();
+  reader.onload=function(e){
+    users.push({name, phone, location, category, photo:e.target.result});
+    alert('User registered successfully!');
+    clearUserForm();
+    showSection('dashboard');
+  };
+  if(photoFile) reader.readAsDataURL(photoFile);
+  else { users.push({name, phone, location, category, photo:''}); alert('User registered!'); clearUserForm(); showSection('dashboard'); }
+}
+
+function clearUserForm(){['userName','userPhone','userLocation','userCategory','userPhoto'].forEach(id=>document.getElementById(id).value='');}
+
+function renderProvidersHome(){
+  const categoryFilter=document.getElementById('filterCategory').value;
+  const stateFilter=document.getElementById('filterState').value;
+  const districtFilter=document.getElementById('filterDistrict').value;
+  const container=document.getElementById('homeProviderCards'); container.innerHTML='';
+  const filtered=providers.filter(p=>(!categoryFilter||p.category===categoryFilter)&&(!stateFilter||p.state===stateFilter)&&(!districtFilter||p.district===districtFilter));
+  if(filtered.length===0) container.innerHTML='<p>No providers found.</p>';
+  filtered.forEach((p,index)=>{
+    const div=document.createElement('div'); div.className='card';
+    div.innerHTML=`
+      <div class="flex">
+        <img src="${p.photo||'https://via.placeholder.com/90'}" alt="${p.name}">
+        <div>
+          <h3>${p.name}</h3>
+          <p><strong>Category:</strong> ${p.category}</p>
+          <p><strong>Email:</strong> ${p.email}</p>
+          <p><strong>Phone:</strong> ${p.phone}</p>
+          <p><strong>Company:</strong> ${p.company}</p>
+          <p><strong>District:</strong> ${p.district}</p>
+          <p><strong>State:</strong> ${p.state}</p>
+          <p><strong>Location:</strong> ${p.location}</p>
+        </div>
+      </div>
+      <div class="booking-form">
+        <label>Pick a date:</label>
+        <input type="date" id="bookDate${index}">
+        <label>Pick time:</label>
+        <input type="time" id="bookTime${index}">
+        <button class="btn-primary" onclick="bookProvider(${index})">Book Appointment</button>
+      </div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function bookProvider(index){
+  const date=document.getElementById(`bookDate${index}`).value;
+  const time=document.getElementById(`bookTime${index}`).value;
+  if(!date||!time){ alert('Select date and time'); return;}
+  const provider=providers[index];
+  bookings.push({provider:provider.name, date, time});
+  alert(`Appointment booked with ${provider.name} on ${date} at ${time}`);
+}
+
+function renderUsersDashboard(){
+  const container=document.getElementById('userCards'); container.innerHTML='';
+  if(users.length===0) container.innerHTML='<p>No users registered yet.</p>';
+  users.forEach(u=>{
+    const div=document.createElement('div'); div.className='card flex';
+    div.innerHTML=`<img src="${u.photo||'https://via.placeholder.com/90'}" alt="${u.name}"><div>
+      <h3>${u.name}</h3>
+      <p><strong>Phone:</strong> ${u.phone}</p>
+      <p><strong>Location:</strong> ${u.location}</p>
+      <p><strong>Category:</strong> ${u.category}</p>
+    </div>`;
+    container.appendChild(div);
+  });
+}
+
+showSection('home');
+</script>
+</body>
+</html>
